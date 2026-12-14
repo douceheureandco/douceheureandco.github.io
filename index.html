@@ -203,7 +203,8 @@ p{margin:0 0 1em;max-width:66ch}a{color:inherit}
 <div class="view" id="v-formations" data-v="formations">
 <style>
 .form-sec{background:var(--alt)}
-.filters{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0}
+.filters .chip{min-height:50px;padding:0 22px;font-size:16px}
 .chip{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:15px Jost,sans-serif;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--navy);color:var(--bg);border-color:var(--navy)}
 .mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
@@ -215,7 +216,7 @@ p{margin:0 0 1em;max-width:66ch}a{color:inherit}
 <section class="band form-sec" id="formations"><div class="in">
   <a class="back" style="grid-column:1/-1" href="#accueil">← Retour à l'accueil</a>
   <h2>Formations pour les professionnels de la beauté</h2>
-  <p class="lead">Des sessions pratiques, en petit groupe, au sein de votre établissement. Chaque programme est adapté au niveau de l'équipe et remis avec un livret et une attestation de formation.</p>
+  <p class="lead">Des formations pratiques et sur mesure, au sein de votre établissement. Choisissez un domaine :</p>
   <div class="filters" role="group" aria-label="Filtrer les formations" id="filt"></div>
   <div class="mods" id="mods"></div>
   <p class="note">Programmes et tarifs sur demande. Interventions possibles dans toute l'Afrique francophone, auprès des instituts, spas, spa managers et établissements hôteliers.</p>
@@ -389,14 +390,14 @@ const MODS=[
  {c:"Management",t:"Gestion d'équipe",d:"Organisation, management et remise à niveau des équipes."},
  {c:"Management",t:"Les Clefs de la Cheffe d'Entreprise",d:"Programme en cinq modules pour les dirigeantes d'institut."}
 ];
-const CATS=["Toutes",...new Set(MODS.map(m=>m.c))];
-let cur="Toutes";
+const CATS=[...new Set(MODS.map(m=>m.c))];
+let cur=null;
 const filt=document.getElementById("filt"),mods=document.getElementById("mods");
 function render(){
   filt.innerHTML=CATS.map(c=>`<button class="chip" type="button" aria-pressed="${c===cur}">${c}</button>`).join("");
-  mods.innerHTML=MODS.filter(m=>cur==="Toutes"||m.c===cur).map(m=>`<article class="mod"><small>${m.c}</small><h3>${m.t}</h3><p>${m.d}</p></article>`).join("");
+  mods.innerHTML=cur?MODS.filter(m=>m.c===cur).map(m=>`<article class="mod"><h3>${m.t}</h3><p>${m.d}</p></article>`).join(""):"";
 }
-filt.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;cur=b.textContent;render()});
+filt.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;cur=cur===b.textContent?null:b.textContent;render();if(cur)mods.scrollIntoView({behavior:"smooth",block:"nearest"})});
 render();
 
 const BR=[
